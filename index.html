@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>같이 그리기</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <section class="lobby-screen" id="lobbyScreen" aria-label="방 선택">
+      <div class="lobby-panel">
+        <div class="lobby-hero">
+          <p class="eyebrow">Live Canvas</p>
+          <h1>같이 그리기</h1>
+          <p>공개방에 바로 들어가거나, 비밀번호 방을 만들거나, 2인 랜덤매칭으로 시작하세요.</p>
+        </div>
+
+        <div class="lobby-actions">
+          <button id="lobbyRandom" class="match-button" type="button">2인 랜덤매칭</button>
+          <p id="lobbyStatus" class="status-line" aria-live="polite">서버에 연결 중...</p>
+        </div>
+
+        <form class="create-room-form" id="createRoomForm">
+          <h2>방 만들기</h2>
+          <input id="createRoomName" type="text" maxlength="24" placeholder="방 이름" required />
+          <input id="createRoomPassword" type="password" maxlength="32" placeholder="비밀번호 없이 만들면 공개방" />
+          <button class="primary-button" type="submit">방 개설</button>
+        </form>
+
+        <section class="room-list-panel">
+          <div class="room-list-head">
+            <h2>방 목록</h2>
+            <button id="refreshRooms" class="secondary-button compact-button" type="button">새로고침</button>
+          </div>
+          <div class="room-list" id="roomList"></div>
+        </section>
+      </div>
+    </section>
+
+    <main class="app-shell">
+      <aside class="side-panel" aria-label="작업 설정">
+        <div class="brand-block">
+          <p class="eyebrow">Live Canvas</p>
+          <h1>같이 그리기</h1>
+        </div>
+
+        <section class="panel-section">
+          <button id="randomMatch" class="match-button" type="button">랜덤 유저 만나기</button>
+          <p id="matchStatus" class="status-line" aria-live="polite">누르면 대기 중인 사람과 바로 이어져요</p>
+        </section>
+
+        <section class="panel-section private-room">
+          <label class="field-label" for="roomInput">방 입장</label>
+          <div class="room-row">
+            <input id="roomInput" type="text" maxlength="24" spellcheck="false" />
+            <button id="joinRoom" class="icon-button text-button" type="button" title="방 이동">입장</button>
+          </div>
+          <input id="roomPassword" type="password" maxlength="32" placeholder="비밀번호가 있으면 입력" />
+          <p id="roomStatus" class="status-line" aria-live="polite"></p>
+        </section>
+
+        <section class="panel-section">
+          <label class="field-label">브러시</label>
+          <div class="brush-grid" role="group" aria-label="브러시">
+            <button class="brush-button active" type="button" data-brush="pen" title="펜" aria-pressed="true">
+              <span class="brush-preview pen-preview"></span>
+              <span>펜</span>
+            </button>
+            <button class="brush-button" type="button" data-brush="marker" title="마커" aria-pressed="false">
+              <span class="brush-preview marker-preview"></span>
+              <span>마커</span>
+            </button>
+            <button class="brush-button" type="button" data-brush="pencil" title="연필" aria-pressed="false">
+              <span class="brush-preview pencil-preview"></span>
+              <span>연필</span>
+            </button>
+            <button class="brush-button" type="button" data-brush="spray" title="스프레이" aria-pressed="false">
+              <span class="brush-preview spray-preview"></span>
+              <span>분사</span>
+            </button>
+            <button class="brush-button" type="button" data-brush="ribbon" title="리본" aria-pressed="false">
+              <span class="brush-preview ribbon-preview"></span>
+              <span>리본</span>
+            </button>
+            <button class="brush-button" type="button" data-brush="bucket" title="페인트" aria-pressed="false">
+              <span class="brush-preview bucket-preview"></span>
+              <span>페인트</span>
+            </button>
+            <button class="brush-button" type="button" data-brush="vectorPen" title="펜툴" aria-pressed="false">
+              <span class="brush-preview vector-preview"></span>
+              <span>펜툴</span>
+            </button>
+            <button class="brush-button" type="button" data-brush="eraser" title="지우개" aria-pressed="false">
+              <span class="brush-preview eraser-preview"></span>
+              <span>지우개</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="tool-grid" role="group" aria-label="캔버스 명령">
+            <button class="tool-button" id="undoButton" type="button" title="되돌리기">
+              <span class="tool-icon">↶</span>
+            </button>
+            <button class="tool-button danger" id="clearButton" type="button" title="전체 지우기">
+              <span class="tool-icon">×</span>
+            </button>
+            <button class="tool-button done" id="readyButton" type="button" title="완료">
+              <span class="tool-icon">✓</span>
+            </button>
+          </div>
+          <p id="readyStatus" class="status-line" aria-live="polite">완성하면 완료를 눌러주세요</p>
+        </section>
+
+        <section class="panel-section">
+          <label class="toggle-row" for="gridToggle">
+            <span>캔버스 라인</span>
+            <input id="gridToggle" type="checkbox" checked />
+          </label>
+        </section>
+
+        <section class="panel-section">
+          <label class="field-label" for="colorPicker">색상</label>
+          <div class="color-row">
+            <input id="colorPicker" type="color" value="#1f6feb" />
+            <input id="hexInput" class="hex-input" type="text" value="#1f6feb" maxlength="7" spellcheck="false" aria-label="HEX 색상" />
+            <div class="swatches" aria-label="추천 색상">
+              <button class="swatch active" type="button" data-color="#1f6feb" style="--swatch: #1f6feb" title="파랑"></button>
+              <button class="swatch" type="button" data-color="#a855f7" style="--swatch: #a855f7" title="보라"></button>
+              <button class="swatch" type="button" data-color="#f97316" style="--swatch: #f97316" title="주황"></button>
+              <button class="swatch" type="button" data-color="#ef4444" style="--swatch: #ef4444" title="빨강"></button>
+              <button class="swatch" type="button" data-color="#16a34a" style="--swatch: #16a34a" title="초록"></button>
+              <button class="swatch" type="button" data-color="#06b6d4" style="--swatch: #06b6d4" title="청록"></button>
+              <button class="swatch" type="button" data-color="#facc15" style="--swatch: #facc15" title="노랑"></button>
+              <button class="swatch" type="button" data-color="#111827" style="--swatch: #111827" title="검정"></button>
+            </div>
+          </div>
+          <div class="rgb-controls" aria-label="RGB 색상 조절">
+            <label>R <input id="redSlider" class="slider" type="range" min="0" max="255" value="31" /></label>
+            <label>G <input id="greenSlider" class="slider" type="range" min="0" max="255" value="111" /></label>
+            <label>B <input id="blueSlider" class="slider" type="range" min="0" max="255" value="235" /></label>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <label class="field-label" for="sizeSlider">굵기 <span id="sizeValue">8</span></label>
+          <input id="sizeSlider" class="slider" type="range" min="2" max="48" value="8" />
+        </section>
+
+        <section class="panel-section">
+          <label class="field-label" for="opacitySlider">투명도 <span id="opacityValue">100%</span></label>
+          <input id="opacitySlider" class="slider" type="range" min="20" max="100" value="100" />
+        </section>
+
+        <div class="panel-actions">
+          <button id="leaveRoomButton" class="secondary-button" type="button">방 나가기</button>
+          <button id="destroyRoomButton" class="danger-button" type="button">방폭</button>
+          <button id="copyLink" class="secondary-button" type="button">링크 복사</button>
+          <button id="saveButton" class="primary-button" type="button">PNG 저장</button>
+        </div>
+      </aside>
+
+      <section class="canvas-area" aria-label="공동 드로잉 캔버스">
+        <div class="top-bar">
+          <div>
+            <p class="room-name" id="activeRoom"></p>
+            <p class="presence" id="presenceText"></p>
+          </div>
+          <div class="connection-pill" id="connectionPill">연결됨</div>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="drawingCanvas"></canvas>
+          <div class="cursor-layer" id="cursorLayer" aria-hidden="true"></div>
+          <div class="finish-indicator" id="finishIndicator" aria-live="polite">
+            <span class="finish-dot"></span>
+            <span id="finishIndicatorText">완료 0/1</span>
+          </div>
+        </div>
+        <section class="gallery-board" aria-label="완성작 갤러리">
+          <div class="gallery-head">
+            <h2>갤러리</h2>
+            <p id="galleryStatus">완성된 캔버스가 여기에 올라와요</p>
+          </div>
+          <div class="gallery-grid" id="galleryGrid"></div>
+        </section>
+      </section>
+    </main>
+
+    <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+    <dialog class="confirm-dialog" id="finishDialog">
+      <form method="dialog">
+        <h2>정말 완료하시겠습니까?</h2>
+        <p>그림은 갤러리에 저장되고 세션이 만료되기 전 이미지로 다운받을 수 있습니다.</p>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="dialogDownload" value="download" type="button">이미지 받기</button>
+          <button class="secondary-button" value="cancel" type="submit">계속 그리기</button>
+          <button class="primary-button" id="dialogConfirm" value="confirm" type="button">완료하기</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
