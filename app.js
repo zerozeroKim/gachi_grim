@@ -923,6 +923,7 @@ function finishVectorPath(forceClosed = false) {
 }
 
 function startStroke(event) {
+  event.preventDefault();
   if (!room) return;
   const point = pointFromEvent(event);
 
@@ -947,6 +948,7 @@ function startStroke(event) {
 }
 
 function continueStroke(event) {
+  event.preventDefault();
   const point = pointFromEvent(event);
   const now = performance.now();
   if (room && now - lastPointTime > 40) {
@@ -960,7 +962,10 @@ function continueStroke(event) {
   drawStroke(currentStroke);
 }
 
-function endStroke() {
+function endStroke(event) {
+  if (event && event.preventDefault) {
+    event.preventDefault();
+  }
   if (!drawing || !currentStroke) return;
   drawing = false;
 
@@ -1107,11 +1112,11 @@ function setGridVisible(visible) {
   frame.classList.toggle("no-grid", !showGrid);
 }
 
-canvas.addEventListener("pointerdown", startStroke);
-canvas.addEventListener("pointermove", continueStroke);
-canvas.addEventListener("pointerup", endStroke);
-canvas.addEventListener("pointercancel", endStroke);
-canvas.addEventListener("pointerleave", endStroke);
+canvas.addEventListener("pointerdown", startStroke, { passive: false });
+canvas.addEventListener("pointermove", continueStroke, { passive: false });
+canvas.addEventListener("pointerup", endStroke, { passive: false });
+canvas.addEventListener("pointercancel", endStroke, { passive: false });
+canvas.addEventListener("pointerleave", endStroke, { passive: false });
 canvas.addEventListener("dblclick", (event) => {
   if (brush !== "vectorPen") return;
   event.preventDefault();
